@@ -6,7 +6,7 @@ use htc::{client::HTCClient, regions::CrousRegion};
 
 use crate::{
     actions::{
-        Executable, meals::MealsAction, restaurants::RestaurantsAction, schedule::ScheduleAction,
+        Executable, help::HelpAction, meals::MealsAction, restaurants::RestaurantsAction, schedule::ScheduleAction
     },
     config::{Config, CronConfig, EntityScheduleConfig},
 };
@@ -36,6 +36,7 @@ pub enum OutputFormat {
 #[derive(Debug, Subcommand, PartialEq, Eq, Hash)]
 pub enum Command {
     Status,
+    Targets,
     Restaurants {
         #[clap(long, short = 't')]
         target: CrousRegion,
@@ -144,6 +145,10 @@ async fn main() {
     match args.command {
         Command::Status => {
             println!("Crousctl is running and ready to execute commands.");
+        },
+        Command::Targets => {
+            let action = HelpAction::new();
+            let _ = action.execute().await;
         }
         Command::Restaurants { target, dry_run } => {
             let action = RestaurantsAction::new(target, dry_run, client);

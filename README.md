@@ -36,3 +36,42 @@ docker build -t htc-api -f api/Dockerfile .
 docker build -t htc-scraper -f scraper/Dockerfile .
 ```
 
+## Dev on hackthecrous
+
+First you'll need to create your admin identity : 
+
+```
+cd cli
+cargo run -- generate --user admin
+```
+
+Then get your public key from your config file and add it to the env variables of the api : 
+
+```bash
+yq -i '.server = "http://localhost:3001"' ~/.config/htc.yml
+
+export ADMIN_PUBLIC_KEY="$(cat ~/.config/htc.yml | yq '.public_key_data')"
+echo "ADMIN_PUBLIC_KEY=$ADMIN_PUBLIC_KEY" >> api/.env
+```
+
+side note: the more I'm writing this guy, the more I'm realizing that setting up that project is a pain in the ass...
+
+Then run the migrations : 
+
+```bash
+sqlx run migrate
+```
+
+Then run the API like so :
+
+```bash
+cd api
+cargo run
+```
+
+You might want to seed restaurants at this point. Just run : 
+
+```bash
+cd cli
+cargo run -- restaurants --target Montpellier
+```

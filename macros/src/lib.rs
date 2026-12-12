@@ -86,6 +86,9 @@ pub fn generate_crous_enum(input: TokenStream) -> TokenStream {
             pub fn all() -> &'static [CrousRegion] {
                 &[#(CrousRegion::#variants),*]
             }
+            pub fn iter() -> impl Iterator<Item = CrousRegion> {
+                Self::all().iter().copied()
+            }
 
             pub fn to_string(&self) -> String {
                 match self {

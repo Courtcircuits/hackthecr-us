@@ -56,7 +56,9 @@ impl Executable for RestaurantsAction {
                 table.modify(Columns::first(), Alignment::right());
                 println!("{}", table);
             } else {
-                let _ = self.client.put_restaurants(restaurants, self.target).await;
+                let _ = self.client.put_restaurants(restaurants, self.target).await.map_err(|e| {
+                    ExecutionResult::Failure(format!("Coudln't save restaurant data: {:?}", e))
+                })?;
             }
             Ok(())
         })
